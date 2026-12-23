@@ -36,7 +36,7 @@
     "three": "^0.187.0",
     "tweakpane": "^4.0.5",
     "uuid": "^14.0.3",
-    "vite": "^8.3.5",
+    "vite": "^8.3.7",
     "vite-plugin-node-polyfills": "^0.28.0",
     "vite-plugin-restart": "^2.0.0",
     "vite-plugin-wasm": "^3.6.0"
