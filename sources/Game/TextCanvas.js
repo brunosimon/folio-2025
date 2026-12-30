@@ -103,7 +103,7 @@ export class TextCanvas
             else if(this.horizontalAlign === 'right')
                 x = this.width
 
-            this.context.fillText(line, x, y)
+            this.context.fillText(line, x, y, this.width)
 
             i++
         }

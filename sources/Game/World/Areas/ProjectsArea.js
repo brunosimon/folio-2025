@@ -1,3 +1,4 @@
+import { localizeSign, courseCaption } from '../../ProjectSigns.js'
 import * as THREE from 'three/webgpu'
 import { Game } from '../../Game.js'
 import { InteractivePoints } from '../../InteractivePoints.js'
@@ -53,6 +54,12 @@ export class ProjectsArea extends Area
         this.setGrinder()
         this.setAnvil()
         this.setAchievement()
+
+        localizeSign(this.title.textCanvas)
+        localizeSign(this.adjacents.previous.textCanvas)
+        localizeSign(this.adjacents.next.textCanvas)
+        for(const item of Object.values(this.attributes.items))
+            localizeSign(item.textCanvas)
 
         this.changeProject(0, ProjectsArea.DIRECTION_NEXT, false, true)
 
@@ -332,6 +339,7 @@ export class ProjectsArea extends Area
     setImages()
     {
         this.images = {}
+        this.images.caption = courseCaption()
         this.images.initiated = false
         this.images.width = 1920 * 0.5
         this.images.height = 1080 * 0.5
@@ -385,7 +393,7 @@ export class ProjectsArea extends Area
                 const threshold = step(this.images.animationProgress, reveal)
 
                 const textureColor = mix(textureNewColor, textureOldColor, threshold)
-                return textureColor
+                return this.images.caption.overlay(textureColor)
 
             })()
             
@@ -1482,6 +1490,7 @@ export class ProjectsArea extends Area
         // Save
         this.navigation.index = loopIndex
         this.navigation.current = projectsData[this.navigation.index]
+        this.images.caption.visible.value = Number(this.navigation.current.title === 'Three.js Journey')
         this.navigation.previous = projectsData[(this.navigation.index - 1) < 0 ? projectsData.length - 1 : this.navigation.index - 1]
         this.navigation.next = projectsData[(this.navigation.index + 1) % projectsData.length]
 

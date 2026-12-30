@@ -1,3 +1,4 @@
+import { signMask } from './ProjectSigns.js'
 import * as THREE from 'three/webgpu'
 import { positionLocal, varying, uv, max, positionWorld, float, Fn, uniform, color, mix, vec3, vec4, normalWorld, texture, vec2, time, smoothstep, luminance } from 'three/tsl'
 import { Game } from './Game.js'
@@ -321,7 +322,8 @@ export class Materials
             {
                 premultipliedAlpha = true
                 transparent = true
-                alphaNode = texture(baseMaterial.map).r
+                alphaNode = signMask(baseMaterial)
+                baseColor = vec3(alphaNode)
             }
 
             // Material
@@ -333,7 +335,7 @@ export class Materials
                 transparent: transparent
             })
             material.premultipliedAlpha = premultipliedAlpha
-            material.map = baseMaterial.map
+            if(!premultipliedAlpha) material.map = baseMaterial.map
             
             return material
         }

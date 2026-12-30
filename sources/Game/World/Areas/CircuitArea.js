@@ -1,3 +1,4 @@
+import zh from '../../../data/zh.json'
 import * as THREE from 'three/webgpu'
 import { Game } from '../../Game.js'
 import { lerp, segmentCircleIntersection } from '../../utilities/maths.js'
@@ -854,8 +855,12 @@ export class CircuitArea extends Area
         const loadedFlags = new Map()
         const flagsWidth = 54
         const flagsHeight = 36
+        let latestScores = null
+        window.addEventListener('folio-language', () => this.leaderboard.update(latestScores))
         this.leaderboard.update = (scores = null) =>
         {
+            latestScores = scores
+            const chinese = document.documentElement.lang === 'zh-CN'
             const draw = () =>
             {
                 // Clear
@@ -867,7 +872,8 @@ export class CircuitArea extends Area
                     context.fillStyle = '#ff87a2'
                     context.textBaseline = 'middle'
                     context.textAlign = 'center'
-                    context.fillText('OFFLINE', resolution * 0.5, resolution * 0.5)
+                    if(chinese) context.font = `700 ${resolution / 14}px "Folio SC"`
+                    context.fillText(chinese ? zh['OFFLINE'] : 'OFFLINE', resolution * 0.5, resolution * 0.5)
                 }
                 else if(scores.length === 0)
                 {
@@ -875,7 +881,8 @@ export class CircuitArea extends Area
                     context.fillStyle = '#ffffff'
                     context.textBaseline = 'middle'
                     context.textAlign = 'center'
-                    context.fillText('NO SCORE YET TODAY', resolution * 0.5, resolution * 0.5)
+                    if(chinese) context.font = `700 ${resolution / 14}px "Folio SC"`
+                    context.fillText(chinese ? zh['NO SCORE YET TODAY'] : 'NO SCORE YET TODAY', resolution * 0.5, resolution * 0.5)
                 }
                 else
                 {
@@ -1061,7 +1068,9 @@ export class CircuitArea extends Area
             {
                 this.resetTime.lastTimeDrawn = formatedTime
 
-                this.resetTime.finalFormatedTime = formatedTime === '' ? 'now' : `in ${formatedTime}`
+                this.resetTime.finalFormatedTime = document.documentElement.lang === 'zh-CN'
+                    ? (formatedTime || '现在')
+                    : (formatedTime === '' ? 'now' : `in ${formatedTime}`)
                 this.resetTime.draw(this.resetTime.finalFormatedTime)
 
                 if(this.menu.instance.isOpen)

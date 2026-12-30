@@ -280,6 +280,14 @@ export class Whispers
         this.menu.container = this.menu.instance.contentElement
         this.menu.inputGroup = this.menu.container.querySelector('.js-input-group')
         this.menu.input = this.menu.inputGroup.querySelector('.js-input')
+        const messageHint = () => document.documentElement.lang === 'zh-CN' ? '在这里留言' : 'Your message here'
+        const refreshHint = () =>
+        {
+            if(!this.menu.input.value && document.activeElement !== this.menu.previewMessageText)
+                this.menu.previewMessageText.textContent = messageHint()
+        }
+        window.addEventListener('folio-language', refreshHint)
+
         this.menu.previewMessage = this.menu.instance.previewElement.querySelector('.js-preview-message')
         this.menu.previewMessageText = this.menu.previewMessage.querySelector('.js-text')
         this.menu.previewMessageFlag = this.menu.previewMessage.querySelector('.js-flag')
@@ -329,6 +337,8 @@ export class Whispers
             }
         }
 
+        refreshHint()
+
         const updateGroup = () =>
         {
             if(this.menu.input.value.length && this.game.server.connected)
@@ -340,7 +350,7 @@ export class Whispers
         this.menu.input.addEventListener('input', () =>
         {
             const sanatized = sanatize(this.menu.input.value, false, true, true)
-            this.menu.previewMessageText.textContent = sanatized.length ? sanatized : 'Your message here'
+            this.menu.previewMessageText.textContent = sanatized.length ? sanatized : messageHint()
 
             if(this.menu.input.textContent !== sanatized)
                 this.menu.input.value = sanatized
@@ -363,7 +373,7 @@ export class Whispers
         this.menu.previewMessageText.addEventListener('blur', () =>
         {
             const sanatized = sanatize(this.menu.input.value, true, true, true)
-            this.menu.previewMessageText.textContent = sanatized !== '' ? sanatized : 'Your message here'
+            this.menu.previewMessageText.textContent = sanatized !== '' ? sanatized : messageHint()
             updateGroup()
         })
 
@@ -382,7 +392,7 @@ export class Whispers
 
         this.menu.instance.events.on('closed', () =>
         {
-            this.menu.previewMessageText.textContent = 'Your message here'
+            this.menu.previewMessageText.textContent = messageHint()
             this.menu.input.value = ''
             updateGroup()
             this.menu.inputFlag.close()
