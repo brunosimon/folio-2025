@@ -1,3 +1,4 @@
+import zh from '../data/zh.json'
 import * as THREE from 'three/webgpu'
 import { Game } from './Game.js'
 import { color, distance, float, Fn, max, min, mix, mul, normalWorld, positionWorld, step, texture, uniform, uv, vec2, vec3, vec4 } from 'three/tsl'
@@ -209,39 +210,23 @@ export class InteractivePoints
          * Label
          */
         // Canvas
-        const height = 64
-        const textPaddingLeft = align === InteractivePoints.ALIGN_LEFT ? 60 : 12
-        const textPaddingRight = align === InteractivePoints.ALIGN_LEFT ? 12 : 60
-        const textOffsetVertical = 2
-        const font = `700 ${height}px "Amatic SC"`
-
+        const height = 128
         const canvas = document.createElement('canvas')
-        canvas.style.position = 'fixed'
-        canvas.style.zIndex = 999
-        canvas.style.top = 0
-        canvas.style.left = 0
-        // document.body.append(canvas)
-
         const context = canvas.getContext('2d')
-        context.font = font
-
-        const textSize = context.measureText(text)
-        const width = Math.ceil(textSize.width) + textPaddingLeft + textPaddingRight + 2
-        canvas.width = width
         canvas.height = height
-
-        context.fillStyle = '#000000'
-        context.fillRect(0, 0, width, height)
-
-        context.font = font
-        context.fillStyle = '#ffffff'
-        context.textAlign = 'start'
-        context.textBaseline = 'middle'
-        context.fillText(text, textPaddingLeft + 1, height * 0.5 + textOffsetVertical)
-
+        // Keep the texture allocation stable when switching between scripts.
+        const styles = [text, zh[text] ?? text].map((value, index) =>
+        {
+            const font = index && value !== text
+                ? '720 86px "Folio SC", sans-serif'
+                : '700 128px "Amatic SC"'
+            context.font = font
+            return { value, font, width: Math.ceil(context.measureText(value).width) + 152 }
+        })
+        canvas.width = Math.max(...styles.map(style => style.width))
         const labelTexture = new THREE.Texture(canvas)
-        labelTexture.minFilter = THREE.NearestFilter
-        labelTexture.magFilter = THREE.NearestFilter
+        labelTexture.minFilter = THREE.LinearFilter
+        labelTexture.magFilter = THREE.LinearFilter
         labelTexture.generateMipmaps = false
 
         labelTexture.needsUpdate = true
@@ -279,11 +264,25 @@ export class InteractivePoints
             labelMaterial
         )
         label.renderOrder = 6
-        label.scale.x = 0.75 * width / height
         label.scale.y = 0.75
         label.position.z = -0.01
-
-        label.position.x = align === InteractivePoints.ALIGN_LEFT ? 0 : - label.scale.x
+        const redrawLabel = () =>
+        {
+            const { value, font, width } = styles[Number(document.documentElement.lang === 'zh-CN')]
+            context.setTransform(canvas.width / width, 0, 0, 1, 0, 0)
+            context.fillStyle = 'black'
+            context.fillRect(0, 0, width, height)
+            context.font = font
+            context.fillStyle = 'white'
+            const metrics = context.measureText(value)
+            const baseline = (height + metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2
+            context.fillText(value, align === InteractivePoints.ALIGN_LEFT ? 120 : 32, baseline)
+            labelTexture.needsUpdate = true
+            label.scale.x = label.scale.y * width / height
+            label.position.x = align === InteractivePoints.ALIGN_LEFT ? 0 : -label.scale.x
+        }
+        redrawLabel()
+        window.addEventListener('folio-language', redrawLabel)
         label.visible = false
         group.add(label)
 

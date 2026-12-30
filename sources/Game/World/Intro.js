@@ -144,6 +144,27 @@ export class Intro
                 name = 'touch'
             }
 
+            if(document.documentElement.lang === 'zh-CN')
+            {
+                name += '-zh'
+                if(!this.text.textures.has(name))
+                {
+                    const canvas = document.createElement('canvas')
+                    canvas.width = 512
+                    canvas.height = 256
+                    const ctx = canvas.getContext('2d')
+                    ctx.fillStyle = 'white'
+                    ctx.font = 'bold 84px "Folio SC", sans-serif'
+                    ctx.textAlign = 'center'
+                    const label = name.startsWith('gamepad') ? '按键开始' : '点击开始'
+                    ctx.fillText(label, 256, 158)
+                    const labelTexture = new THREE.CanvasTexture(canvas)
+                    labelTexture.flipY = false
+                    this.text.textures.set(name, labelTexture)
+                }
+            }
+            this.text.current = name
+
             // Load, set and save texture
             let cachedTexture = this.text.textures.get(name)
             if(!cachedTexture)
@@ -156,6 +177,7 @@ export class Intro
                     (loadedTexture) =>
                     {
                         this.text.textures.set(name, loadedTexture)
+                        if(this.text.current !== name || !mesh.parent) return
 
                         // Update material and mesh
                         material.outputNode = Fn(() =>
@@ -177,11 +199,11 @@ export class Intro
                     return vec4(1)
                 })()
                 material.needsUpdate = true
+                mesh.visible = true
             }
 
         }
 
-        this.text.updateTexture()
 
         // Material
         const material = new THREE.MeshBasicNodeMaterial({
@@ -192,11 +214,12 @@ export class Intro
         this.game.inputs.events.on('modeChange', this.text.updateTexture)
 
         const mesh = new THREE.Mesh(geometry, material)
-        mesh.visible = false
-
         this.label.add(mesh)
 
         this.text.mesh = mesh
+        mesh.visible = false
+        this.text.updateTexture()
+        window.addEventListener('folio-language', this.text.updateTexture)
     }
 
     setSoundButton()
@@ -295,6 +318,7 @@ export class Intro
                 },
                 onComplete: () =>
                 {
+                    window.removeEventListener('folio-language', this.text.updateTexture)
                     this.text.mesh.removeFromParent()
                     this.soundButton.mesh.removeFromParent()
                     this.game.rayCursor.removeIntersect(this.soundButton.intersect)

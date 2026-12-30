@@ -1,3 +1,4 @@
+import { localizeSign } from '../../ProjectSigns.js'
 import * as THREE from 'three/webgpu'
 import { Game } from '../../Game.js'
 import { InteractivePoints } from '../../InteractivePoints.js'
@@ -608,6 +609,7 @@ export class LabArea extends Area
             this.texts.density,
             'center'
         )
+        localizeSign(this.title.textCanvas)
         this.texts.createMaterialOnMesh(this.title.textMesh, this.title.textCanvas.texture)
 
         this.title.update = (direction) =>
@@ -898,10 +900,11 @@ export class LabArea extends Area
                         'center',
                         0.2
                     )
+                    localizeSign(textCanvas, () =>
+                    {
+                        panelMesh.scale.x = Math.min(textCanvas.width, textCanvas.getMeasure().width) / this.texts.density + 0.2
+                    })
                     textCanvas.updateText(project.title)
-
-                    const ratio = textCanvas.getMeasure().width / this.texts.density
-                    panelMesh.scale.x = ratio + 0.2
 
                     // Material
                     const material = new MeshDefaultMaterial({

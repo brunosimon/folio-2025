@@ -17,3 +17,46 @@
 @import url('./tooltips.styl')
 @import url('./behindTheScene.styl')
 @import url('./map.styl')
+.language-switch
+    position fixed
+    top calc(16px + env(safe-area-inset-top))
+    left calc(14px + env(safe-area-inset-left))
+    z-index 10000
+    pointer-events auto
+    background rgba(34, 22, 54, 0.86)
+    color white
+    border 1px solid rgba(255,255,255,.55)
+    border-radius 22px
+    font 600 14px/1.4 system-ui, sans-serif
+    padding 7px 16px
+    white-space pre
+    cursor pointer
+    &:hover, &:focus-visible
+        background #704570
+
+html[lang="zh-CN"] .game .menu .content .content-inner > .title
+    font-size 32px
+    line-height 1.3
+
+@font-face
+    font-family "Folio SC"
+    src url('../fonts/FolioSC.woff2') format('woff2')
+    font-weight 100 900
+    font-display swap
+
+html[lang="zh-CN"] .game, html[lang="zh-CN"] .game *, .language-switch
+    font-family "Folio SC", "Microsoft YaHei", sans-serif !important
+    letter-spacing normal
+
+html[lang="zh-CN"] .notifications .items .notification
+    .title
+        font-size 23px !important
+        font-weight 760
+        line-height 1.32 !important
+    .description
+        font-weight 480
+        line-height 1.55
+
+html[lang="zh-CN"] .menu .content-inner p.text
+    line-height 1.65
+    font-weight 480
